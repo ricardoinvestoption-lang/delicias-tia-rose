@@ -240,7 +240,6 @@ document.addEventListener('DOMContentLoaded', () => {
             : `\n*Total: ${formatarMoeda(total)}*`;
         const mensagem = `Olá Rose! Eu sou *${nomeCliente}* e gostaria de fazer o seguinte pedido:\n\n${linhas.join('\n')}${entregaInfo}${totalLinha}`;
 
-        // Salva no Firestore antes de abrir o WhatsApp para não interromper o envio
         if (window.db && window.dbMetodos) {
             const { collection, addDoc, serverTimestamp } = window.dbMetodos;
             const dataHora = serverTimestamp();
@@ -901,6 +900,53 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // ========== PEDIDOS ==========
+        window.adicionarItemExtraPedido = async function(nomeCliente, telefoneCliente = '') {
+            try {
+                const tipoRaw = prompt(
+                    `Adicionar item extra para ${nomeCliente}:\n1 - Pote\n2 - Sacola Especial\n\nDigite 1 ou 2 (ou o nome do item):`,
+                    '1'
+                );
+                if (tipoRaw === null) return;
+                const tipoTrim = tipoRaw.trim();
+                let nomeItem = '';
+                if (tipoTrim === '1' || tipoTrim.toLowerCase() === 'pote') {
+                    nomeItem = '1x Pote';
+                } else if (tipoTrim === '2' || tipoTrim.toLowerCase().includes('sacola')) {
+                    nomeItem = '1x Sacola Especial';
+                } else if (tipoTrim) {
+                    nomeItem = /^1x\s+/i.test(tipoTrim) ? tipoTrim : `1x ${tipoTrim}`;
+                } else {
+                    alert('Informe o item extra.');
+                    return;
+                }
+
+                const valorRaw = prompt(`Valor para "${nomeItem}" (ex.: 5,00 ou 8.50):`, '0,00');
+                if (valorRaw === null) return;
+                const valorNum = parseFloat(String(valorRaw).replace(',', '.').replace(/[^\d.]/g, ''));
+                if (isNaN(valorNum) || valorNum < 0) {
+                    alert('Valor inválido.');
+                    return;
+                }
+
+                const ts = window.dbMetodos?.serverTimestamp ? window.dbMetodos.serverTimestamp() : new Date();
+                await addDoc(collection(db, "pedidos"), {
+                    cliente: nomeCliente,
+                    telefone: limparTelefone(telefoneCliente),
+                    produto: nomeItem,
+                    valor: valorNum.toFixed(2),
+                    entrega: 'retirar',
+                    taxaEntrega: 0,
+                    status: 'novo',
+                    tipoExtra: true,
+                    data: ts
+                });
+                alert(`✅ ${nomeItem} (${formatarMoeda(valorNum)}) incluído no pedido de ${nomeCliente}!`);
+            } catch (e) {
+                console.error('Erro ao adicionar item extra:', e);
+                alert('❌ Erro ao adicionar item extra.');
+            }
+        };
+
         window.marcarComoEntregue = async (id) => {
             await updateDoc(doc(db, "pedidos", id), { status: "concluído" });
         };
@@ -993,6 +1039,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     headerCliente.innerHTML = `
                         <span style="font-weight:bold; color:#6d4c41; font-size:1rem;">👤 ${escapeHtml(nomeCliente)}</span>
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" onclick="window.adicionarItemExtraPedido('${nomeJs}', '${foneJs}')"
+                                    style="background:#8d6e63; color:white; border:none; padding:4px 10px; border-radius:14px; font-size:0.8rem; cursor:pointer; font-weight:bold;">
+                                ➕ Pote / Sacola
+                            </button>
                             <button type="button" onclick="window.gerarRelatorioCliente('${nomeJs}', '${foneJs}')"
                                     style="background:#6d4c41; color:white; border:none; padding:4px 10px; border-radius:14px; font-size:0.8rem; cursor:pointer; font-weight:bold;">
                                 📄 Relatório
@@ -1455,7 +1505,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function montarTextoCliente(nome, info) {
         const linhas = info.pedidos.map(p =>
-            '• ' + p.produto + ' — ' + fmtMoeda(p.valor) + (p.entrega === 'entregar' ? ' [Entrega]' : ' [Retirada]')
+            '• ' + p.produto + ' — ' + fmtMoeda(p.valor)
         );
         return ['🌸 *Delícias da Tia Rose — Relatório Individual*', '👤 Cliente: *' + nome + '*', '', ...linhas, '', '💰 *Total: ' + fmtMoeda(info.total) + '*'].join('\\n');
     }
@@ -1477,9 +1527,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderCardCliente(nome, info) {
         const linhasHtml = info.pedidos.map(p => {
             const dt = p.data ? new Date(p.data).toLocaleString('pt-BR') : '—';
-            return '<tr><td>' + esc(p.produto) + '</td><td>' + (p.entrega === 'entregar' ? '🚚 Entrega' : '🏠 Retirada') + '</td><td>' + esc(p.status) + '</td><td>' + esc(dt) + '</td><td style="text-align:right;font-weight:bold;">' + fmtMoeda(p.valor) + '</td></tr>';
+            return '<tr><td>' + esc(p.produto) + '</td><td>' + esc(p.status) + '</td><td>' + esc(dt) + '</td><td style="text-align:right;font-weight:bold;">' + fmtMoeda(p.valor) + '</td></tr>';
         }).join('');
-        return '<div class="card-cliente"><div class="cliente-topo"><div class="cliente-nome">👤 ' + esc(nome) + '</div><div class="badge-total">Subtotal: ' + fmtMoeda(info.total) + '</div></div><table><thead><tr><th>Produto</th><th>Modo</th><th>Status</th><th>Data</th><th style="text-align:right;">Valor</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div>';
+        return '<div class="card-cliente"><div class="cliente-topo"><div class="cliente-nome">👤 ' + esc(nome) + '</div><div class="badge-total">Subtotal: ' + fmtMoeda(info.total) + '</div></div><table><thead><tr><th>Produto</th><th>Status</th><th>Data</th><th style="text-align:right;">Valor</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div>';
     }
 
     function atualizarAbas() {
