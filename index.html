@@ -252,22 +252,6 @@
             </div>
 
             <div style="background:#faf7f2; border:1px solid #d7ccc8; border-radius:10px; padding:15px; margin-bottom:20px;">
-                <h3 style="margin:0 0 10px; color:#6d4c41;">📅 Datas de Pedidos e Encomendas</h3>
-                <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">Configure os prazos para pedidos e encomendas que aparecerão no compartilhamento</p>
-                <div style="display:flex; gap:15px; flex-wrap:wrap; margin-bottom:15px;">
-                    <div style="flex:1; min-width:200px;">
-                        <label style="display:block; font-weight:bold; color:#6d4c41; margin-bottom:5px; font-size:0.9rem;">📦 Pedidos para dia:</label>
-                        <input type="text" id="inputPedidosParaDia" placeholder="Ex: 17 Quarta-feira" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box; font-size:0.95rem;">
-                    </div>
-                    <div style="flex:1; min-width:200px;">
-                        <label style="display:block; font-weight:bold; color:#6d4c41; margin-bottom:5px; font-size:0.9rem;">🛍️ Encomendas Até dia:</label>
-                        <input type="text" id="inputEncomeddasAte" placeholder="Ex: 16 Terça-feira" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box; font-size:0.95rem;">
-                    </div>
-                </div>
-                <button id="btnSalvarDatas" style="background:#6d4c41; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">💾 Salvar Datas</button>
-            </div>
-
-            <div style="background:#faf7f2; border:1px solid #d7ccc8; border-radius:10px; padding:15px; margin-bottom:20px;">
                 <h3 style="margin:0 0 10px; color:#6d4c41;" id="titulo-form-produto">➕ Adicionar Novo Produto</h3>
                 <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">Preencha os campos abaixo para adicionar um novo produto ao catálogo</p>
                 <form id="doceForm">
@@ -305,7 +289,10 @@
             <div style="margin-top:30px; background:#fff; border:1px solid #ddd; border-radius:10px; padding:15px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
                     <h3 style="color:#6d4c41; margin:0;">📋 Pedidos Recebidos</h3>
-                    <button id="btnGerarRelatorio" style="background:linear-gradient(135deg, #6d4c41, #5d4037); color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow:0 2px 8px rgba(109,76,65,0.3);">📊 Gerar Relatório</button>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <button type="button" id="btnGerarRelatorio" style="background:linear-gradient(135deg, #6d4c41, #5d4037); color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow:0 2px 8px rgba(109,76,65,0.3);">📊 Gerar Relatório</button>
+                        <button type="button" id="btnGerarRelatorioCliente" onclick="window.gerarRelatorioCliente && window.gerarRelatorioCliente()" style="background:linear-gradient(135deg, #25d366, #1da851); color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow:0 2px 8px rgba(37,211,102,0.3);">👤 Relatório Individual</button>
+                    </div>
                 </div>
                 <div id="lista-pedidos-admin" style="display: flex; flex-direction: column; gap: 10px;"></div>
             </div>
